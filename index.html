@@ -1,0 +1,39 @@
+<label>App Name</label>
+    <input type="text" id="appName" value="TrollApp" placeholder="e.g. TrollStore">
+
+    <label>Direct .IPA URL (HTTPS)</label>
+    <input type="url" id="ipaUrl" placeholder="https://github.com" required>
+
+    <label>Bundle ID (Optional)</label>
+    <input type="text" id="bundleId" value="com.trollapp.ota" placeholder="com.example.app">
+
+    <button class="btn" onclick="installApp()">Install on iPhone</button>
+
+    <div class="note">
+        <b>Requirements:</b><br>
+        1. Open strictly in native Safari (Telegram/Chrome browsers block installation).<br>
+        2. Device must have <b>AppSync Unified</b> installed or use a signed IPA.<br>
+        3. Link must point directly to the .ipa file over HTTPS.
+    </div>
+</div>
+
+<script>
+    function installApp() {
+        const name = document.getElementById('appName').value.trim() || 'App';
+        const ipa = document.getElementById('ipaUrl').value.trim();
+        const bundle = document.getElementById('bundleId').value.trim() || 'com.trollapp.ota';
+
+        if (!ipa || !ipa.startsWith('https://')) {
+            alert('Please enter a valid direct HTTPS link to the .ipa file.');
+            return;
+        }
+
+        const plist = `<?xml version="1.0" encoding="UTF-8"?>
+
+        const base64Plist = btoa(unescape(encodeURIComponent(plist)));
+        const manifestDataUrl = `data:application/xml;base64,${base64Plist}`;
+        window.location.href = <input type="text" id="appName" value="TrollApp" placeholder="e.g. TrollStore">
+
+    <l
+    }
+</script>
