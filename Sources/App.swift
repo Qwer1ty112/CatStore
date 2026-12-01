@@ -1,5 +1,14 @@
 import SwiftUI
 
+struct AppItem: Identifiable {
+let id = UUID()
+let name: String
+let subtitle: String
+let icon: String
+let bundleId: String
+let ipaUrl: String
+}
+
 @main
 struct CatStoreApp: App {
 var body: some Scene {
@@ -10,37 +19,104 @@ ContentView()
 }
 
 struct ContentView: View {
-@State private var statusText = "Welcome to CatStore!"
+@Environment(.openURL) var openURL
+@State private var customName = ""
+@State private var customUrl = ""
+
+// Готовый список приложений в вашем каталоге (можно менять ссылки и названия)
+let featuredApps = [
+    AppItem(
+        name: "CatStore Latest",
+        subtitle: "Official CatStore Client",
+        icon: "cat.fill",
+        bundleId: "com.qwer1ty112.catstore",
+        ipaUrl: "https://github.com"
+    ),
+    AppItem(
+        name: "TrollStore Helper",
+        subtitle: "System Utility",
+        icon: "wrench.and.screwdriver.fill",
+        bundleId: "com.opa334.TrollStore",
+        ipaUrl: "https://github.com"
+    )
+]
 
 var body: some View {
-    VStack(spacing: 24) {
-        Image(systemName: "cat.fill")
-            .resizable()
-            .scaledToFit()
-            .frame(width: 80, height: 80)
-            .foregroundColor(.blue)
-
-        Text("CatStore")
-            .font(.largeTitle)
-            .fontWeight(.bold)
-
-        Text(statusText)
-            .font(.body)
-            .foregroundColor(.secondary)
-
-        Button(action: {
-            statusText = "CatStore is ready on iOS 15.4.1!"
-        }) {
-            Text("Check System")
-                .fontWeight(.semibold)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.blue)
-                .foregroundColor(.white)
-                .cornerRadius(14)
+    NavigationView {
+        List {
+            Section(header: Text("Featured Apps")) {
+                ForEach(featuredApps) { app in
+                    HStack(spacing: 14) {
+                        Image(systemName: app.icon)
+                            .font(.title2)
+                            .foregroundColor(.white)
+                            .frame(width: 48, height: 48)
+                            .background(Color.blue)
+                            .cornerRadius(12)
+                        
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(app.name)
+                                .font(.headline)
+                            Text(app.subtitle)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        
+                        Spacer()
+                        
+                        Button("GET") {
+                            triggerInstall(name: app.name, bundleId: app.bundleId, ipaUrl: app.ipaUrl)
+                        }
+                        .font(.subheadline.bold())
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 6)
+                        .background(Color.blue.opacity(0.15))
+                        .foregroundColor(.blue)
+                        .cornerRadius(16)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+            
+            Section(header: Text("Custom IPA Installer"), footer: Text("Requires TrollStore or AppSync Unified on iOS 15.4.1")) {
+                TextField("App Name (optional)", text: $customName)
+                TextField("Direct HTTPS link to .ipa", text: $customUrl)
+                    .keyboardType(.URL)
+                    .autocapitalization(.none)
+                
+                Button(action: {
+                    let name = customName.isEmpty ? "Custom App" : customName
+                    triggerInstall(name: name, bundleId: "com.catstore.custom", ipaUrl: customUrl)
+                }) {
+                    Text("Install IPA")
+                        .frame(maxWidth: .infinity)
+                        .fontWeight(.semibold)
+                }
+                .disabled(!customUrl.starts(with: "https://"))
+            }
         }
-        .padding(.horizontal, 40)
+        .navigationTitle("CatStore")
     }
-    .padding()
 }
-}
+
+func triggerInstall(name: String, bundleId: String, ipaUrl: String) {
+    let plist = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
+    <plist version="1.0">
+    <dict>
+        <key>items</key>
+        <array>
+            <dict>
+                <key>assets</key>
+                <array>
+                    <dict>
+                        <key>kind</key>
+                        <string>software-package</string>
+                        <key>url</key>
+                        <string>\(ipaUrl)</string>
+                    </dict>
+                </array>
+                <key>metadata</key>
+                <dict>
+                    <key>bundle-identifier</key>
